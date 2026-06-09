@@ -3,369 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPAU — Observe. Predict. Act. Update.</title>
-    <meta name="description" content="OPAU: a plain-language loop for revising a model. Observe, Predict, Act, Update. A short note by Jonathan Villarreal.">
+    <title>OPAU: Observe, Predict, Act, Update — an OODA-adjacent learning loop</title>
+    <meta name="description" content="OPAU is a learning loop: Observe, Predict, Act, Update. A plain-language stitch of OODA, the scientific method, PDCA, Bayesian updating, and Friston's free energy principle, with the emphasis on prediction and revising the model when reality returns feedback.">
+    <meta name="author" content="Jonathan Villarreal">
+    <link rel="canonical" href="https://probably-stable.github.io/OPAU/">
+
+    <meta property="og:title" content="OPAU: Observe, Predict, Act, Update">
+    <meta property="og:description" content="A learning loop that makes prediction, action, feedback, and model revision explicit. An OODA-adjacent stitch of older loops, written plainly.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://probably-stable.github.io/OPAU/">
+    <meta property="og:site_name" content="OPAU">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="OPAU: Observe, Predict, Act, Update">
+    <meta name="twitter:description" content="A learning loop that makes prediction, action, feedback, and model revision explicit. An OODA-adjacent stitch of older loops.">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "OPAU: Observe, Predict, Act, Update",
+      "author": { "@type": "Person", "name": "Jonathan Villarreal" },
+      "description": "OPAU is a learning loop with four phases: Observe, Predict, Act, Update. A plain-language stitch of OODA, the scientific method, PDCA, Bayesian updating, and Friston's free energy principle, with the emphasis on prediction and revising the model when reality returns feedback.",
+      "inLanguage": "en",
+      "url": "https://probably-stable.github.io/OPAU/",
+      "keywords": "OPAU, Observe Predict Act Update, learning loop, decision loop, OODA, OODA-adjacent, PDCA, Bayesian updating, double-loop learning, free energy principle, ReAct, Reflexion, model revision"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is OPAU?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OPAU is a learning loop with four phases: Observe, Predict, Act, Update. You observe what is there, predict what happens next, act on the prediction, and update the model when reality returns feedback. The emphasis is on Update, the phase where the loop learns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does OPAU stand for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Observe, Predict, Act, Update."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is OPAU different from OODA?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OODA is Observe, Orient, Decide, Act. OPAU is Observe, Predict, Act, Update. OPAU is not an improvement on OODA or a rival to it. It is a plain-language stitch of OODA and related loops that makes prediction and model revision explicit, shifting the emphasis from speed against an opponent toward learning from feedback."
+          }
+        }
+      ]
+    }
+    </script>
+
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #e8e6df;
-            color: #2b2b29;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        html { scroll-behavior: smooth; }
+        body {
+            background: #eceae2;
+            color: #2b2b27;
+            font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+            font-size: 1.12rem;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
         }
-
-        .page-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            height: 100vh;
-            padding: 3vh 2vw 1.6vh;
+        .sheet {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 5vw, 3.25rem) 4rem;
+            background: #faf8f2;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.05);
         }
-
-        .title-block { text-align: center; margin-bottom: 1.6vh; flex-shrink: 0; }
-
-        .title-block h1 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: clamp(1.7rem, 3vw, 2.5rem);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            color: #26261f;
+        header.masthead { text-align: center; margin-bottom: 2.6rem; }
+        header.masthead h1 {
+            font-size: clamp(2.4rem, 7vw, 3.4rem);
+            font-weight: 600; letter-spacing: 0.04em; color: #20201a; line-height: 1.05;
         }
-
-        .title-block .subtitle {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: clamp(0.82rem, 1.3vw, 1.05rem);
-            font-weight: 500;
-            color: #6b6757;
-            margin-top: 0.35em;
-            letter-spacing: 0.02em;
+        header.masthead .subtitle {
+            font-size: clamp(1rem, 2.4vw, 1.25rem); font-weight: 500; color: #6a6553;
+            margin-top: 0.5rem; letter-spacing: 0.01em;
         }
-
-        .title-block .byline {
-            font-size: clamp(0.7rem, 1vw, 0.82rem);
-            color: #9a9684;
-            margin-top: 0.55em;
-            font-style: italic;
+        header.masthead .byline {
+            font-size: 0.95rem; font-style: italic; color: #948f7c; margin-top: 0.9rem;
         }
-
-        .viewer-container {
-            position: relative;
-            width: min(820px, 92vw);
-            flex: 1;
-            min-height: 0;
-            background: #d6d3c8;
-            border: 1px solid #cbc7ba;
-            border-radius: 6px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        .downloads { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1.4rem; flex-wrap: wrap; }
+        .downloads a {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem;
+            border: 1px solid #cfc9b8; border-radius: 5px; background: #fff; color: #4a463a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 0.8rem; letter-spacing: 0.03em; text-decoration: none; transition: all 0.18s ease;
         }
-
-        .viewer-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.7rem;
-            padding: 0.5rem 1rem;
-            background: #f3f1ea;
-            border-bottom: 1px solid #d8d4c8;
-            flex-shrink: 0;
-            flex-wrap: wrap;
+        .downloads a:hover { background: #f0ead9; border-color: #b3a988; color: #1c1b15; }
+        .downloads svg { width: 14px; height: 14px; fill: currentColor; }
+        .rule { width: 56px; height: 2px; background: #c4bca6; margin: 2.2rem auto 0; border: none; }
+        article p { margin: 0 0 1.15rem; }
+        article .lead { font-size: 1.18rem; color: #3a382f; }
+        article h2 {
+            font-size: clamp(1.35rem, 3.2vw, 1.7rem); font-weight: 600; color: #2a4a5c;
+            margin: 2.6rem 0 1rem; letter-spacing: 0.005em;
         }
-
-        .viewer-toolbar button {
-            background: #ffffff;
-            border: 1px solid #cdc8ba;
-            color: #3a382f;
-            padding: 0.3rem 0.7rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.8rem;
-            transition: all 0.15s ease;
+        article .phase strong { color: #20201a; }
+        footer.endmatter { margin-top: 3.2rem; padding-top: 1.6rem; border-top: 1px solid #ddd6c4; text-align: center; }
+        footer.endmatter p {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 0.82rem; color: #8a8472; letter-spacing: 0.02em; margin-bottom: 1rem;
         }
-
-        .viewer-toolbar button:hover {
-            background: #efe9da;
-            border-color: #b3a988;
-            color: #1c1b15;
-        }
-
-        .viewer-toolbar .page-info { font-size: 0.8rem; color: #6b6757; min-width: 5rem; text-align: center; }
-        .viewer-toolbar .zoom-info { font-size: 0.75rem; color: #8a8678; min-width: 3rem; text-align: center; }
-
-        #pdf-scroll-area {
-            flex: 1;
-            overflow-y: auto;
-            overflow-x: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 1.1rem 0;
-            scroll-behavior: smooth;
-        }
-
-        #pdf-scroll-area::-webkit-scrollbar { width: 9px; height: 9px; }
-        #pdf-scroll-area::-webkit-scrollbar-track { background: #cfccc0; }
-        #pdf-scroll-area::-webkit-scrollbar-thumb { background: #a7a18d; border-radius: 4px; }
-        #pdf-scroll-area::-webkit-scrollbar-thumb:hover { background: #8a8470; }
-
-        .pdf-page-wrapper {
-            margin-bottom: 0.85rem;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
-            line-height: 0;
-            background: #ffffff;
-        }
-
-        .pdf-page-wrapper canvas { display: block; }
-
-        .download-row {
-            display: flex;
-            gap: 0.7rem;
-            justify-content: center;
-            margin-top: 1.1vh;
-            flex-shrink: 0;
-            flex-wrap: wrap;
-        }
-
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1.3rem;
-            background: #ffffff;
-            border: 1px solid #cdc8ba;
-            border-radius: 6px;
-            color: #3a382f;
-            font-family: inherit;
-            font-size: 0.82rem;
-            letter-spacing: 0.04em;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .download-btn:hover {
-            background: #efe9da;
-            border-color: #b3a988;
-            color: #1c1b15;
-            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .download-btn svg { width: 15px; height: 15px; fill: currentColor; }
-
-        #loading-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(244, 242, 236, 0.96);
-            z-index: 10;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .spinner {
-            width: 30px;
-            height: 30px;
-            border: 3px solid rgba(0, 0, 0, 0.1);
-            border-top-color: #7a7560;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .loading-text { font-size: 0.85rem; color: #6b6757; }
-
-        @media (max-width: 768px) {
-            .page-wrapper { padding: 2vh 3vw 1vh; }
-            .viewer-container { width: 100%; border-radius: 4px; }
-            .viewer-toolbar { gap: 0.4rem; padding: 0.4rem 0.5rem; }
-            .viewer-toolbar button { padding: 0.25rem 0.5rem; font-size: 0.72rem; }
-            .viewer-toolbar .page-info { font-size: 0.72rem; min-width: 3.6rem; }
-            .download-btn { padding: 0.45rem 1rem; font-size: 0.76rem; }
-        }
+        footer.endmatter .license { font-size: 0.78rem; color: #a39d8a; }
+        @media (max-width: 600px) { body { font-size: 1.06rem; } .sheet { box-shadow: none; } }
     </style>
 </head>
 <body>
-    <div class="page-wrapper">
-        <div class="title-block">
+    <main class="sheet">
+        <header class="masthead">
             <h1>OPAU</h1>
             <div class="subtitle">Observe. Predict. Act. Update.</div>
             <div class="byline">Jonathan Villarreal</div>
-        </div>
-
-        <div class="viewer-container">
-            <div class="viewer-toolbar">
-                <button id="btn-prev" title="Previous page">&#9664; Prev</button>
-                <button id="btn-zoom-out" title="Zoom out">&minus;</button>
-                <span class="zoom-info" id="zoom-info">100%</span>
-                <button id="btn-zoom-in" title="Zoom in">+</button>
-                <span class="page-info" id="page-info">Loading...</span>
-                <button id="btn-next" title="Next page">Next &#9654;</button>
-                <button id="btn-fit" title="Fit to width">Fit</button>
+            <div class="downloads">
+                <a href="OPAU.pdf" download><svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>PDF</a>
+                <a href="OPAU.docx" download><svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>DOCX</a>
             </div>
-            <div id="pdf-scroll-area"></div>
-            <div id="loading-overlay">
-                <div class="spinner"></div>
-                <div class="loading-text">Loading paper...</div>
-            </div>
-        </div>
+            <hr class="rule">
+        </header>
 
-        <div class="download-row">
-            <a class="download-btn" href="OPAU.pdf" download>
-                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
-                Download PDF
-            </a>
-            <a class="download-btn" href="OPAU.docx" download>
-                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
-                Download DOCX
-            </a>
-        </div>
-    </div>
+        <article>
+            <p class="lead">A short note on a way I try to think. The loop is not new and it is not mine. Other people named it before me, in pieces, each one catching part of it. I took those parts apart, kept what held, and pointed the result at a different job. Written down here so I can use it on purpose.</p>
 
-    <script type="module">
-        // PDF viewer (PDF.js). Same machinery as The-Intelligence-Transition, restyled.
-        const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379';
-        const pdfjsLib = await import(`${PDFJS_CDN}/pdf.min.mjs`);
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}/pdf.worker.min.mjs`;
+            <h2>What it is</h2>
+            <p>OPAU is one loop with four phases. You observe what is actually there, predict what you think happens next, act on that prediction, and update your understanding when the result comes back. The phases that carry the most weight, Observe and Update, hide moves the four names do not show, and those moves are where the work lives.</p>
+            <p>A word this leans on, so it is worth pinning down. The model is the structure in your head that makes the prediction. It is not the information you hold and it is not the story you tell afterward. Information you can recite. A story you can tell. A model you can predict with, and it is the only one of the three that being wrong can correct. When this note says revise the model, it means that structure, not the facts around it and not the account you give of them.</p>
+            <p>I find it useful because naming the phases makes them visible. Some version of this loop runs whether or not you watch it. Watching it is the only way to run it on purpose instead of on autopilot.</p>
+            <p>The part that matters most: the work is in Update, because Update is where the loop learns. Observing and acting are the easy parts. Taking the result and making the model more accurate than it was, especially after you turned out to be wrong, is the hard part, and it is the only part that changes anything.</p>
 
-        const scrollArea = document.getElementById('pdf-scroll-area');
-        const pageInfoEl = document.getElementById('page-info');
-        const zoomInfoEl = document.getElementById('zoom-info');
-        const loadingOverlay = document.getElementById('loading-overlay');
+            <h2>Where it comes from</h2>
+            <p>The loop has been named before, in pieces, by people who saw parts of it. It did not arrive clean. It came out of taking a few existing frameworks apart, finding where each one stopped short, and keeping what held.</p>
+            <p>Boyd built OODA, Observe, Orient, Decide, Act, for fighter pilots, and the popular reading of it is a footrace: cycle faster than the other side and win. Boyd thought that reading was wrong. His real point, in a 1976 essay called Destruction and Creation, was that any closed model eventually fails to predict reality, and when it does the model has to be torn down and built again. OODA was always about revision. The speed reading is just the part that got repeated.</p>
+            <p>Chris Argyris and Donald Schön named another piece: the difference between adjusting your behavior inside a model and revising the model itself. David Kolb built a cycle of learning through experience around the same idea. Karl Friston set the rigorous version underneath all of it. His free energy principle treats any mind as a prediction engine working to close the gap between what its model expects and what the world sends back, either by revising the model or by acting to change the input. The four moves line up with it almost one to one. I did not take OPAU from him. I got here by watching, then found he had already set the same shape on a far firmer foundation than I could give it. If you want this proven out in the math, read Friston, not me.</p>
+            <p>And the most obvious ancestor of all, the one a reader reaches for first: this is the scientific method, predict, test, revise, in plain clothes. Its management cousin is Plan, Do, Check, Act. Its formal cousin is Bayesian updating, revising a belief in proportion to how wrong it turned out. Predict then update is those, run by a person on a problem, with no lab and no equation.</p>
+            <p>What I changed from OODA is the emphasis. OODA optimizes for cycling faster than an opponent, and much of what I do has no opponent. There is just me, a problem, and a model of it that is either getting better or staying wrong. So I split the seeing from the expecting and made the expecting explicit, and I made the revision its own named phase at the end, because that is the one that quietly gets skipped.</p>
+            <p>So picture taking all of it, OODA, Destruction and Creation, the double loop, the learning cycle, the scientific method, the physics, throwing it in a box, and shaking it until the repeated parts fall away and the loose parts lock together. OPAU is what is left. It is not a new map. It is the older ones stitched into one and renamed, with the specific things they each left vague made explicit. You could fairly say it is not even necessary. It is a convenience: the same loop in one piece, in plain words, small enough to run on purpose.</p>
 
-        let pdfDoc = null;
-        let baseScale = 1;
-        let userZoom = 1;
-        let renderedCanvases = [];
-        let rendering = false;
+            <h2>The four phases</h2>
+            <p class="phase"><strong>Observe.</strong> Take in what is there, not what you expected or hoped for. The default is to notice only what confirms the picture you already hold. The move hiding inside this phase is recognition: before you can predict from what you see, you have to register what it resembles, drawn from what the loop has already mapped. This is the recognition part of Boyd's Orient, pulled into the open. Skip it and every observation arrives brand new, so you pile up volume with no structure. Catch it and the model has something to build on.</p>
+            <p class="phase"><strong>Predict.</strong> Form a model of what happens next, explicit enough that it could be shown wrong. A vague sense in your head cannot be tested. Say it out loud or write it down. A rough model you can examine beats a sharp intuition you cannot.</p>
+            <p class="phase"><strong>Act.</strong> Move on the prediction and commit. The act is the test. Certainty does not arrive before acting, it arrives from acting. Keep the act small enough that being wrong is cheap.</p>
+            <p class="phase"><strong>Update.</strong> The result is in. This is the phase where learning happens. The gap between what you predicted and what happened is the lesson. Taking it in is two moves, not one: first destruction, tear down the part of the model that produced the miss, then creation, build the better model in its place, so what comes out predicts better than what went in. One safeguard, because the model that made the miss cannot grade its own repair: the verdict has to come from outside you.</p>
 
-        function getEffectiveScale() { return baseScale * userZoom; }
+            <h2>The cope</h2>
+            <p>One thing mainly stops the learning, and it disguises itself as the learning, which is why it is worth naming. Call it the cope. When a result should force the model to change, the cope discharges the pressure of being wrong without changing the model. It is not laziness. A model protects itself, and not only in people: a system routes around the error, a person tells a different story, and both leave the model intact. The cope is what it looks like from outside when nothing was learned.</p>
+            <p>When a result should force a change, there are three common exits, and all three feel like progress. You can actually revise the model. You can decide the result was a fluke and leave the model untouched. Or you can adjust your behavior a little and change what you say about it without changing the model underneath. The last one is the most common and the hardest to catch, because it looks like adapting.</p>
+            <p>A cope and an update feel the same from the inside, so the feeling is no guide. Two checks help, and they are not the same check. The first is the result itself: reality returned a verdict on the prediction, and that verdict came from outside you, so it is the honest place to start. The second is slower and catches the cope the first one misses: in the next loop, do the questions you ask and the things you catch actually change. If they are the same as before, the model did not move, whatever you told yourself.</p>
+            <p>When you can get an outside verdict, weight it over your own sense of having learned, because a model grading its own repair leans toward reporting success. When you cannot, and often you cannot, the downstream change in your own behavior across several loops is the proxy you are left with. It is weaker than a real external result and slower to read, but it beats the feeling, which is no evidence at all.</p>
 
-        function computeFitScale(page) {
-            const viewport = page.getViewport({ scale: 1 });
-            const containerWidth = scrollArea.clientWidth - 32;
-            return containerWidth / viewport.width;
-        }
+            <h2>Siblings, and what this is not</h2>
+            <p>The same loop shows up built and formalized elsewhere, and at those jobs those versions do it better than this one could. ReAct wires reasoning and action together inside a single task. Reflexion adds the piece that matters most here: a step that turns a failure into a written lesson and carries it into the next attempt, which is the Update phase, built and measured. Those are the loop built into a substrate. Friston is not one of those instances; his free energy principle is the shape itself, stated as physics. OPAU is that same shape stated plainly, in words a person can hold. It does not sit above ReAct and Reflexion and it is not a stricter Friston; it is doing a different job. OPAU and Friston are two namings of the one shape, plain and rigorous, and the built versions are what the shape looks like once it runs in something.</p>
+            <p>One more thing to be clear about. The loop is not particular to people. It is just what happens when a model meets reality and either learns from being wrong or finds a way around it, which is why Friston can write it as physics and Reflexion can run it as code. OPAU is the version meant for a person to pick up and run, but the process it names is not tied to that. Point it at your own thinking and it sharpens how you think. Point it at a system you are building and it shapes the architecture. Same process, different thing to aim it at.</p>
 
-        async function renderAllPages() {
-            if (rendering) return;
-            rendering = true;
-            scrollArea.replaceChildren();
-            renderedCanvases = [];
-            const scale = getEffectiveScale();
-            for (let i = 1; i <= pdfDoc.numPages; i++) {
-                const page = await pdfDoc.getPage(i);
-                const viewport = page.getViewport({ scale });
-                const wrapper = document.createElement('div');
-                wrapper.className = 'pdf-page-wrapper';
-                wrapper.dataset.page = String(i);
-                const canvas = document.createElement('canvas');
-                const dpr = window.devicePixelRatio || 1;
-                canvas.width = Math.floor(viewport.width * dpr);
-                canvas.height = Math.floor(viewport.height * dpr);
-                canvas.style.width = Math.floor(viewport.width) + 'px';
-                canvas.style.height = Math.floor(viewport.height) + 'px';
-                const ctx = canvas.getContext('2d');
-                ctx.scale(dpr, dpr);
-                wrapper.appendChild(canvas);
-                scrollArea.appendChild(wrapper);
-                renderedCanvases.push({ canvas, wrapper, pageNum: i });
-                await page.render({ canvasContext: ctx, viewport }).promise;
-            }
-            rendering = false;
-            updatePageInfo();
-        }
+            <h2>Honest about its limits</h2>
+            <p>This is a lens, not a law. It does not predict the future, it changes what you look at. Sometimes you cannot make the prediction explicit because you do not yet have words for what you are seeing, and the loop still runs, just slower. Sometimes the feedback is years away and you have to nest shorter loops inside the long one. And sometimes speed really does dominate, and Boyd's version is the right shape, not this one.</p>
+            <p>I use it because it is small enough to remember under pressure, and it keeps me honest about the one thing I am most tempted to skip. That is all it is for.</p>
+        </article>
 
-        function updatePageInfo() {
-            if (!pdfDoc) return;
-            const scrollTop = scrollArea.scrollTop;
-            let currentPage = 1;
-            for (const { wrapper, pageNum } of renderedCanvases) {
-                if (wrapper.offsetTop <= scrollTop + scrollArea.clientHeight / 3) currentPage = pageNum;
-            }
-            pageInfoEl.textContent = currentPage + ' / ' + pdfDoc.numPages;
-            zoomInfoEl.textContent = Math.round(userZoom * 100) + '%';
-        }
-
-        function scrollToPage(num) {
-            const target = renderedCanvases.find(c => c.pageNum === num);
-            if (target) target.wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function getCurrentPage() {
-            const scrollTop = scrollArea.scrollTop;
-            let current = 1;
-            for (const { wrapper, pageNum } of renderedCanvases) {
-                if (wrapper.offsetTop <= scrollTop + scrollArea.clientHeight / 3) current = pageNum;
-            }
-            return current;
-        }
-
-        document.getElementById('btn-prev').addEventListener('click', () => {
-            const p = getCurrentPage();
-            if (p > 1) scrollToPage(p - 1);
-        });
-        document.getElementById('btn-next').addEventListener('click', () => {
-            const p = getCurrentPage();
-            if (pdfDoc && p < pdfDoc.numPages) scrollToPage(p + 1);
-        });
-        document.getElementById('btn-zoom-in').addEventListener('click', async () => {
-            userZoom = Math.min(userZoom + 0.2, 3);
-            const pg = getCurrentPage();
-            await renderAllPages();
-            scrollToPage(pg);
-        });
-        document.getElementById('btn-zoom-out').addEventListener('click', async () => {
-            userZoom = Math.max(userZoom - 0.2, 0.4);
-            const pg = getCurrentPage();
-            await renderAllPages();
-            scrollToPage(pg);
-        });
-        document.getElementById('btn-fit').addEventListener('click', async () => {
-            userZoom = 1;
-            const pg = getCurrentPage();
-            await renderAllPages();
-            scrollToPage(pg);
-        });
-        scrollArea.addEventListener('scroll', updatePageInfo);
-
-        try {
-            pdfDoc = await pdfjsLib.getDocument('OPAU.pdf').promise;
-            const firstPage = await pdfDoc.getPage(1);
-            baseScale = computeFitScale(firstPage);
-            loadingOverlay.style.display = 'none';
-            await renderAllPages();
-        } catch (err) {
-            loadingOverlay.querySelector('.loading-text').textContent = 'Failed to load the paper. Please refresh.';
-            loadingOverlay.querySelector('.spinner').style.display = 'none';
-            console.error('PDF load error:', err);
-        }
-
-        let resizeTimer;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(async () => {
-                if (pdfDoc) {
-                    const firstPage = await pdfDoc.getPage(1);
-                    baseScale = computeFitScale(firstPage);
-                    const pg = getCurrentPage();
-                    await renderAllPages();
-                    scrollToPage(pg);
-                }
-            }, 200);
-        });
-    </script>
+        <footer class="endmatter">
+            <p>Download the paper:
+                <a href="OPAU.pdf" download>PDF</a> &middot;
+                <a href="OPAU.docx" download>DOCX</a>
+            </p>
+            <div class="license">MIT licensed. Jonathan Villarreal.</div>
+        </footer>
+    </main>
 </body>
 </html>
