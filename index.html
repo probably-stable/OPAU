@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPAU — Observe. Predict. Act. Update.</title>
+    <meta name="description" content="OPAU: a plain-language loop for revising a model. Observe, Predict, Act, Update. A short note by Jonathan Villarreal.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #e8e6df;
+            color: #2b2b29;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            padding: 3vh 2vw 1.6vh;
+        }
+
+        .title-block { text-align: center; margin-bottom: 1.6vh; flex-shrink: 0; }
+
+        .title-block h1 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: clamp(1.7rem, 3vw, 2.5rem);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: #26261f;
+        }
+
+        .title-block .subtitle {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: clamp(0.82rem, 1.3vw, 1.05rem);
+            font-weight: 500;
+            color: #6b6757;
+            margin-top: 0.35em;
+            letter-spacing: 0.02em;
+        }
+
+        .title-block .byline {
+            font-size: clamp(0.7rem, 1vw, 0.82rem);
+            color: #9a9684;
+            margin-top: 0.55em;
+            font-style: italic;
+        }
+
+        .viewer-container {
+            position: relative;
+            width: min(820px, 92vw);
+            flex: 1;
+            min-height: 0;
+            background: #d6d3c8;
+            border: 1px solid #cbc7ba;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .viewer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            padding: 0.5rem 1rem;
+            background: #f3f1ea;
+            border-bottom: 1px solid #d8d4c8;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .viewer-toolbar button {
+            background: #ffffff;
+            border: 1px solid #cdc8ba;
+            color: #3a382f;
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            transition: all 0.15s ease;
+        }
+
+        .viewer-toolbar button:hover {
+            background: #efe9da;
+            border-color: #b3a988;
+            color: #1c1b15;
+        }
+
+        .viewer-toolbar .page-info { font-size: 0.8rem; color: #6b6757; min-width: 5rem; text-align: center; }
+        .viewer-toolbar .zoom-info { font-size: 0.75rem; color: #8a8678; min-width: 3rem; text-align: center; }
+
+        #pdf-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.1rem 0;
+            scroll-behavior: smooth;
+        }
+
+        #pdf-scroll-area::-webkit-scrollbar { width: 9px; height: 9px; }
+        #pdf-scroll-area::-webkit-scrollbar-track { background: #cfccc0; }
+        #pdf-scroll-area::-webkit-scrollbar-thumb { background: #a7a18d; border-radius: 4px; }
+        #pdf-scroll-area::-webkit-scrollbar-thumb:hover { background: #8a8470; }
+
+        .pdf-page-wrapper {
+            margin-bottom: 0.85rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+            line-height: 0;
+            background: #ffffff;
+        }
+
+        .pdf-page-wrapper canvas { display: block; }
+
+        .download-row {
+            display: flex;
+            gap: 0.7rem;
+            justify-content: center;
+            margin-top: 1.1vh;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.3rem;
+            background: #ffffff;
+            border: 1px solid #cdc8ba;
+            border-radius: 6px;
+            color: #3a382f;
+            font-family: inherit;
+            font-size: 0.82rem;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #efe9da;
+            border-color: #b3a988;
+            color: #1c1b15;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .download-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(244, 242, 236, 0.96);
+            z-index: 10;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: #7a7560;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text { font-size: 0.85rem; color: #6b6757; }
+
+        @media (max-width: 768px) {
+            .page-wrapper { padding: 2vh 3vw 1vh; }
+            .viewer-container { width: 100%; border-radius: 4px; }
+            .viewer-toolbar { gap: 0.4rem; padding: 0.4rem 0.5rem; }
+            .viewer-toolbar button { padding: 0.25rem 0.5rem; font-size: 0.72rem; }
+            .viewer-toolbar .page-info { font-size: 0.72rem; min-width: 3.6rem; }
+            .download-btn { padding: 0.45rem 1rem; font-size: 0.76rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="title-block">
+            <h1>OPAU</h1>
+            <div class="subtitle">Observe. Predict. Act. Update.</div>
+            <div class="byline">Jonathan Villarreal</div>
+        </div>
+
+        <div class="viewer-container">
+            <div class="viewer-toolbar">
+                <button id="btn-prev" title="Previous page">&#9664; Prev</button>
+                <button id="btn-zoom-out" title="Zoom out">&minus;</button>
+                <span class="zoom-info" id="zoom-info">100%</span>
+                <button id="btn-zoom-in" title="Zoom in">+</button>
+                <span class="page-info" id="page-info">Loading...</span>
+                <button id="btn-next" title="Next page">Next &#9654;</button>
+                <button id="btn-fit" title="Fit to width">Fit</button>
+            </div>
+            <div id="pdf-scroll-area"></div>
+            <div id="loading-overlay">
+                <div class="spinner"></div>
+                <div class="loading-text">Loading paper...</div>
+            </div>
+        </div>
+
+        <div class="download-row">
+            <a class="download-btn" href="OPAU.pdf" download>
+                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+                Download PDF
+            </a>
+            <a class="download-btn" href="OPAU.docx" download>
+                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+                Download DOCX
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        // PDF viewer (PDF.js). Same machinery as The-Intelligence-Transition, restyled.
+        const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379';
+        const pdfjsLib = await import(`${PDFJS_CDN}/pdf.min.mjs`);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}/pdf.worker.min.mjs`;
+
+        const scrollArea = document.getElementById('pdf-scroll-area');
+        const pageInfoEl = document.getElementById('page-info');
+        const zoomInfoEl = document.getElementById('zoom-info');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        let pdfDoc = null;
+        let baseScale = 1;
+        let userZoom = 1;
+        let renderedCanvases = [];
+        let rendering = false;
+
+        function getEffectiveScale() { return baseScale * userZoom; }
+
+        function computeFitScale(page) {
+            const viewport = page.getViewport({ scale: 1 });
+            const containerWidth = scrollArea.clientWidth - 32;
+            return containerWidth / viewport.width;
+        }
+
+        async function renderAllPages() {
+            if (rendering) return;
+            rendering = true;
+            scrollArea.replaceChildren();
+            renderedCanvases = [];
+            const scale = getEffectiveScale();
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                const page = await pdfDoc.getPage(i);
+                const viewport = page.getViewport({ scale });
+                const wrapper = document.createElement('div');
+                wrapper.className = 'pdf-page-wrapper';
+                wrapper.dataset.page = String(i);
+                const canvas = document.createElement('canvas');
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.floor(viewport.width * dpr);
+                canvas.height = Math.floor(viewport.height * dpr);
+                canvas.style.width = Math.floor(viewport.width) + 'px';
+                canvas.style.height = Math.floor(viewport.height) + 'px';
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+                wrapper.appendChild(canvas);
+                scrollArea.appendChild(wrapper);
+                renderedCanvases.push({ canvas, wrapper, pageNum: i });
+                await page.render({ canvasContext: ctx, viewport }).promise;
+            }
+            rendering = false;
+            updatePageInfo();
+        }
+
+        function updatePageInfo() {
+            if (!pdfDoc) return;
+            const scrollTop = scrollArea.scrollTop;
+            let currentPage = 1;
+            for (const { wrapper, pageNum } of renderedCanvases) {
+                if (wrapper.offsetTop <= scrollTop + scrollArea.clientHeight / 3) currentPage = pageNum;
+            }
+            pageInfoEl.textContent = currentPage + ' / ' + pdfDoc.numPages;
+            zoomInfoEl.textContent = Math.round(userZoom * 100) + '%';
+        }
+
+        function scrollToPage(num) {
+            const target = renderedCanvases.find(c => c.pageNum === num);
+            if (target) target.wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function getCurrentPage() {
+            const scrollTop = scrollArea.scrollTop;
+            let current = 1;
+            for (const { wrapper, pageNum } of renderedCanvases) {
+                if (wrapper.offsetTop <= scrollTop + scrollArea.clientHeight / 3) current = pageNum;
+            }
+            return current;
+        }
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            const p = getCurrentPage();
+            if (p > 1) scrollToPage(p - 1);
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+            const p = getCurrentPage();
+            if (pdfDoc && p < pdfDoc.numPages) scrollToPage(p + 1);
+        });
+        document.getElementById('btn-zoom-in').addEventListener('click', async () => {
+            userZoom = Math.min(userZoom + 0.2, 3);
+            const pg = getCurrentPage();
+            await renderAllPages();
+            scrollToPage(pg);
+        });
+        document.getElementById('btn-zoom-out').addEventListener('click', async () => {
+            userZoom = Math.max(userZoom - 0.2, 0.4);
+            const pg = getCurrentPage();
+            await renderAllPages();
+            scrollToPage(pg);
+        });
+        document.getElementById('btn-fit').addEventListener('click', async () => {
+            userZoom = 1;
+            const pg = getCurrentPage();
+            await renderAllPages();
+            scrollToPage(pg);
+        });
+        scrollArea.addEventListener('scroll', updatePageInfo);
+
+        try {
+            pdfDoc = await pdfjsLib.getDocument('OPAU.pdf').promise;
+            const firstPage = await pdfDoc.getPage(1);
+            baseScale = computeFitScale(firstPage);
+            loadingOverlay.style.display = 'none';
+            await renderAllPages();
+        } catch (err) {
+            loadingOverlay.querySelector('.loading-text').textContent = 'Failed to load the paper. Please refresh.';
+            loadingOverlay.querySelector('.spinner').style.display = 'none';
+            console.error('PDF load error:', err);
+        }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(async () => {
+                if (pdfDoc) {
+                    const firstPage = await pdfDoc.getPage(1);
+                    baseScale = computeFitScale(firstPage);
+                    const pg = getCurrentPage();
+                    await renderAllPages();
+                    scrollToPage(pg);
+                }
+            }, 200);
+        });
+    </script>
+</body>
+</html>

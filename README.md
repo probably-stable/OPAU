@@ -8,7 +8,9 @@ left vague made explicit, from Boyd's OODA and Destruction and Creation through 
 scientific method to Friston's free energy principle. The weight is on Update, the
 revision step that quietly gets skipped.
 
-Read it: [`OPAU.docx`](OPAU.docx).
+Read it online: **https://probably-stable.github.io/OPAU/**
+
+Or download the [PDF](OPAU.pdf) or the [DOCX](OPAU.docx).
 
 ## License
 
